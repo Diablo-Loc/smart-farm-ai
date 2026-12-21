@@ -14,6 +14,9 @@ class Node:
   def __eq__(self, other):
     return isinstance(other, Node) and self.state == other.state
 
+  def __lt__(self, other):
+    return (self.f, self.path_cost) < (other.f, other.path_cost)
+
 
 def child_node(problem, node, action):
   """Create a child node by applying `action` to `node`."""

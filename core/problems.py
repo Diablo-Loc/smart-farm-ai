@@ -26,7 +26,10 @@ class FarmMap:
     self.rows = len(self.grid)
     self.cols = len(self.grid[0])
     self.plants = [dict(p) for p in plants]
-    self.robots = [dict(r) for r in robots]
+    self.robots = [
+        {**r, 'allowed_crops': list(r.get('allowed_crops', []))}
+        for r in robots
+    ]
     self.enemy = enemy  # Moving obstacle position (r, c) for Group 6
     # 2x2 sub-zone for Group 5: (robot_cell_idx, ('D', 'D', 'C', 'D'))
     self.complex_zone = complex_zone or (0, ('D', 'D', 'C', 'D'))
@@ -340,6 +343,20 @@ class AdversarialFarmProblem:
     self.farm = farm
     self.initial_state = (robot_start, enemy_start)
     self.goal = goal
+    self._dist_to_goal = self._bfs_dist_from_goal()
+
+  def _bfs_dist_from_goal(self):
+    """Precompute exact shortest step distances from `goal` around '#' obstacles."""
+    dist = {self.goal: 0}
+    queue = deque([self.goal])
+    while queue:
+      r, c = queue.popleft()
+      for _, (dr, dc) in DIRECTIONS:
+        nr, nc = r + dr, c + dc
+        if self.farm.passable(nr, nc) and (nr, nc) not in dist:
+          dist[(nr, nc)] = dist[(r, c)] + 1
+          queue.append((nr, nc))
+    return dist
 
   def is_terminal(self, state):
     robot, enemy = state
@@ -371,6 +388,6 @@ class AdversarialFarmProblem:
     if self.is_terminal(state):
       return self.utility(state)
     robot, enemy = state
-    d_goal = manhattan(robot, self.goal)
+    d_goal = self._dist_to_goal.get(robot, manhattan(robot, self.goal) * 3)
     d_enemy = manhattan(robot, enemy)
     return -3 * d_goal + d_enemy

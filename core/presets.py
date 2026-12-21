@@ -47,7 +47,7 @@ DEFAULT_PLANTS = [
     },
     {
         'id': 'C3',
-        'pos': (7, 7),
+        'pos': (6, 7),
         'zone': 'Zone B',
         'crop_type': 'Melon',
         'growth_stage': 'Flowering',

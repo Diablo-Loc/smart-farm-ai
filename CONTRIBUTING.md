@@ -99,6 +99,9 @@ def HILL_CLIMBING(problem):
 def BACKTRACKING_SEARCH(csp):
   # Use csp.variables, csp.domains (do NOT mutate in-place), csp.neighbors,
   #     csp.is_consistent(var, val, assignment)
+  # Note: is_consistent checks full n-ary resource limits (fits Backtracking,
+  #       MRV, LCV, Forward Checking). For AC-3, use csp.is_consistent(xi, x, {xj: y})
+  #       as pairwise pre-filtering before full Backtracking checks.
   # Return {plant_id: robot_id} or None
   ...
 ```

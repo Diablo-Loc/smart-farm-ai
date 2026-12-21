@@ -75,12 +75,20 @@ def test_core_base():
   b_prob = BeliefCareProblem(partial_b)
   assert not b_prob.is_goal(b_prob.initial_state)
 
-  # 5. AdversarialFarmProblem
+  # 5. AdversarialFarmProblem & safety guards
   farm_adv = preset_adversarial()
+  assert all(p['pos'] != farm_adv.enemy for p in farm_adv.plants), 'enemy overlaps a plant'
   adv_prob = AdversarialFarmProblem(farm_adv, farm_adv.robots[0]['pos'], farm_adv.enemy, (2, 4))
   assert not adv_prob.is_terminal(adv_prob.initial_state)
   assert adv_prob.utility(((2, 4), (7, 7))) == 100
   assert adv_prob.utility(((7, 7), (7, 7))) == -100
+  # Pocket (4,4) is blocked from (2,4) by '#' walls -> real distance > Manhattan (2)
+  assert adv_prob._dist_to_goal[(4, 4)] > 2
+
+  # Node comparison & deep-copy safety
+  assert Node((0, 0), path_cost=1, f=2) < Node((0, 1), path_cost=1, f=3)
+  farm_adv.robots[0]['allowed_crops'].append('TestCrop')
+  assert 'TestCrop' not in preset_adversarial().robots[0]['allowed_crops']
 
   print('[OK] Core base and all 5 presets passed.')
 
