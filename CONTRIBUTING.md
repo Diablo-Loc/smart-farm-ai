@@ -2,18 +2,23 @@
 
 Follow this guide so all 3 team members can implement algorithms in parallel with **zero merge conflicts** and seamless UI integration.
 
-## 1. Coding Rules
-- Follow the textbook pseudocode from **Russell & Norvig (AIMA)** closely. Keep implementations clean, readable, and easy to explain (use Python standard library only: `collections`, `itertools`, `math`, `random`).
-- **One file per algorithm** inside its group folder (e.g. `algorithms/uninformed/bfs.py` defining `def BFS(problem):`).
-- **Do not modify** `core/`, `ui/`, or `algorithms/__init__.py` on your algorithm branch. When your Pull Request is merged, the team lead will add 1 registration line to `REGISTRY` in `algorithms/__init__.py`.
+## 1. Coding Standards & Rules
+- **Textbook AIMA style:** Follow the pseudocode from *Russell & Norvig (AIMA)* closely. Keep functions short, clear, and easy to explain during Q&A.
+- **Standard library only:** Use only Python built-ins (`collections`, `itertools`, `math`, `random`) and `core.models` (`Node`, `child_node`, `expand`, `solution`). Do **not** add external libraries, unnecessary classes, or complex optimizations (e.g. keep plain `list`/`deque` instead of `heapq`).
+- **One file per algorithm:** Place each algorithm in its own file under its group folder (e.g. `algorithms/uninformed/bfs.py` defining `def BFS(problem):`).
+- **Do not touch shared files:** On algorithm branches, **do not edit** `core/`, `ui/`, or `algorithms/__init__.py`. The team lead registers merged functions in `algorithms/__init__.py` when merging each Pull Request.
+- **Keep states opaque & problem objects read-only:**
+  - Never unpack `r, c = node.state` inside an algorithm — Group 1 algorithms (`BFS`, `DFS`, `UCS`, `DLS`, `IDS`) are reused directly on `BeliefCareProblem` (where `state` is a `frozenset`).
+  - Never mutate `csp.domains` in-place; copy domains locally if implementing Forward Checking or AC-3.
+- **Always provide default parameter values:** Optional parameters must have defaults (`limit=12`, `schedule=default_schedule`, `k=3`, `max_depth=4`, `is_max=True`) so UI and contract tests can call every function cleanly.
 
 ## 2. Input / Output Contract by Group
 
 | Group | Input Signature | Required Return Value |
 | :--- | :--- | :--- |
-| **1. Uninformed** | `ALGO(problem)` *(DLS: `DLS(problem, limit)`)* | `(states, actions, explored, cost)` where `explored` is an ordered `list` (use `explored = {}` then `list(explored)`). Return `None` on failure (`'cutoff'` for DLS). |
+| **1. Uninformed** | `ALGO(problem)` *(DLS: `DLS(problem, limit=12)`)* | `(states, actions, explored, cost)` where `explored` is an ordered `list` of visited states (use `explored = {}` then `list(explored)`; recursive DLS/IDS pass `explored = []` and avoid cycles on current path). Return `None` on failure (`'cutoff'` for DLS). |
 | **2. Informed** | `ALGO(problem)` | Same 4-tuple `(states, actions, explored, cost)` or `None`. |
-| **3. Local Search** | `ALGO(problem)` *(SA: `schedule`, LBS: `k`)* | `(states, actions, cost)` from `solution(node)`. `states[-1]` is the final optimized order. |
+| **3. Local Search** | `ALGO(problem)` *(SA: `schedule=default_schedule`, LBS: `k=3`)* | `(states, actions, cost)` from `solution(node)`. `states[-1]` is the final optimized plant order. |
 | **4. CSP** | `ALGO(csp)` | `dict` `{plant_id: robot_id}` or `None` if unsolvable. |
 | **5. Complex Env** | `AND_OR_SEARCH(problem)` *(Belief reuses Group 1)* | `[action, {state: subplan}]` or `'failure'`. |
 | **6. Adversarial** | `ALGO(problem, state, max_depth=4, is_max=True)` | `(best_action, best_value, nodes_visited)` |
@@ -82,6 +87,7 @@ if __name__ == '__main__':
 ```python
 from core.models import Node, expand, solution
 
+
 def HILL_CLIMBING(problem):
   # Use problem.initial_state, expand(problem, current), problem.value(state)
   # Return solution(current) -> (states, actions, cost)
@@ -91,7 +97,8 @@ def HILL_CLIMBING(problem):
 ### Group 4 — Signature (`algorithms/csp/<algo>.py`)
 ```python
 def BACKTRACKING_SEARCH(csp):
-  # Use csp.variables, csp.domains, csp.neighbors, csp.is_consistent(var, val, assignment)
+  # Use csp.variables, csp.domains (do NOT mutate in-place), csp.neighbors,
+  #     csp.is_consistent(var, val, assignment)
   # Return {plant_id: robot_id} or None
   ...
 ```

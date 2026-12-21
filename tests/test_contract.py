@@ -106,15 +106,21 @@ def test_registered_algorithms():
   """Validate every algorithm registered in algorithms/__init__.py."""
   total_tested = 0
 
-  # Groups 1 & 2
+  # Groups 1 & 2 (plus verify Group 1 works opaquely on BeliefCareProblem!)
   farm = preset_pathfinding()
   prob_path = PathProblem(farm, farm.robots[0]['pos'], (2, 4))
+  _, partial_b = make_care_beliefs(*preset_complex().complex_zone)
+  prob_belief = BeliefCareProblem(partial_b)
   for group in ('uninformed', 'informed'):
     for name, fn in REGISTRY[group].items():
       res = fn(prob_path, 12) if name.upper() == 'DLS' else fn(prob_path)
       assert res is not None and res != 'cutoff', f'{name} failed to find a path on Preset 1'
       verify_path_result(prob_path, res, name)
       print(f'  [PASS] {group}/{name}: {len(res[1])} steps | cost={res[3]} | explored={len(res[2])}')
+      if group == 'uninformed':
+        res_b = fn(prob_belief, 10) if name.upper() == 'DLS' else fn(prob_belief)
+        assert res_b is not None and res_b != 'cutoff', f'{name} failed on BeliefCareProblem'
+        verify_path_result(prob_belief, res_b, f'{name}[Belief]')
       total_tested += 1
 
   # Group 3
@@ -130,14 +136,16 @@ def test_registered_algorithms():
 
   # Group 4
   farm_csp = preset_csp(overload=False)
-  csp = AssignCSP(farm_csp.robots, farm_csp.get_pending_plants())
   farm_over = preset_csp(overload=True)
-  csp_over = AssignCSP(farm_over.robots, farm_over.get_pending_plants())
   for name, fn in REGISTRY['csp'].items():
+    csp = AssignCSP(farm_csp.robots, farm_csp.get_pending_plants())
+    domains_before = {k: list(v) for k, v in csp.domains.items()}
     assign = fn(csp)
+    assert csp.domains == domains_before, f'{name} must not mutate csp.domains in-place'
     assert isinstance(assign, dict) and set(assign.keys()) == set(csp.variables)
     for var, rid in assign.items():
       assert csp.is_consistent(var, rid, assign), f'{name} violated constraints at {var}={rid}'
+    csp_over = AssignCSP(farm_over.robots, farm_over.get_pending_plants())
     assert fn(csp_over) is None, f'{name} must return None on overload preset'
     print(f'  [PASS] csp/{name}: {assign}')
     total_tested += 1
