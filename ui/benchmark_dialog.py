@@ -1,5 +1,4 @@
 """Cửa sổ bảng so sánh thực nghiệm (Benchmark) giữa các thuật toán cùng nhóm."""
-
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QDialog,
@@ -10,7 +9,6 @@ from PySide6.QtWidgets import (
     QTableWidgetItem,
     QVBoxLayout,
 )
-
 
 class BenchmarkDialog(QDialog):
   """Hiển thị bảng so sánh: Algorithm | Group | Steps | Cost | Explored | Time (ms)."""

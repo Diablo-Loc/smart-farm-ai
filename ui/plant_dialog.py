@@ -1,5 +1,4 @@
 """Hộp thoại nhỏ chỉnh sửa thông số cây trồng khi double-click lên ô cây."""
-
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -8,7 +7,6 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QSpinBox,
 )
-
 
 class PlantEditDialog(QDialog):
   """Cho phép sửa trực tiếp loại cây, nhu cầu nước/phân, sâu bệnh và mức ưu tiên."""
