@@ -1,5 +1,4 @@
 """Widget bản đồ nông trại 2D (8x8 và 2x2) dùng QGraphicsView + bộ ảnh PNG trong assets/."""
-
 import os
 
 from PySide6.QtCore import QPointF, QRectF, Qt, QVariantAnimation, Signal
@@ -23,7 +22,6 @@ ROBOT_COLORS = {
     'R3': '#7c3aed',
     'MIN': '#dc2626',
 }
-
 
 class FarmView(QGraphicsView):
   """Hiển thị bản đồ 2D top-down, tô vùng Explored, vẽ đường đi nét đứt và trượt mượt robot."""
@@ -94,9 +92,7 @@ class FarmView(QGraphicsView):
     super().resizeEvent(event)
     self.fitInView(self.scene.sceneRect(), Qt.KeepAspectRatio)
 
-  # ------------------------------------------------------------------
   # Vẽ toàn bộ bản đồ 8x8 (dùng cho Nhóm 1, 2, 3, 4 và 6)
-  # ------------------------------------------------------------------
   def render_farm_8x8(
       self,
       farm,
@@ -240,9 +236,7 @@ class FarmView(QGraphicsView):
 
     self.fitInView(self.scene.sceneRect(), Qt.KeepAspectRatio)
 
-  # ------------------------------------------------------------------
   # Vẽ khu vực nhà kính con 2x2 (dùng cho Nhóm 5: AND-OR & Belief)
-  # ------------------------------------------------------------------
   def render_complex_2x2(self, robot_idx, cells, hidden_indices=None):
     """Vẽ 4 ô nhà kính 2x2, mây mờ '?' cho ô khuất cảm biến và robot R1."""
     self.grid_size = 2
@@ -265,52 +259,60 @@ class FarmView(QGraphicsView):
       self.scene.addItem(bg)
 
       # Cây trong ô (K0..K3)
+      is_hidden = i in hidden_indices
       crop_key = 'crop_tomato' if i % 2 == 0 else 'crop_lettuce'
-      c_img = QGraphicsPixmapItem(self._pix(crop_key, 116))
-      c_img.setPos(x + 32, y + 32)
+      c_img = QGraphicsPixmapItem(self._pix(crop_key, 92))
+      c_img.setPos(x + 44, y + 48)
       c_img.setZValue(2)
       self.scene.addItem(c_img)
 
-      b_key = 'badge_done' if cells[i] == 'C' else 'badge_water'
-      b_img = QGraphicsPixmapItem(self._pix(b_key, 38))
-      b_img.setPos(x + self.cell_px - 48, y + 12)
-      b_img.setZValue(4)
-      self.scene.addItem(b_img)
-
-      # Nhãn K0..K3
-      lbl = QGraphicsTextItem(f"K{i} ({'Clean' if cells[i] == 'C' else 'Dry'})")
-      lbl.setDefaultTextColor(QColor('#0f172a'))
-      lbl.setFont(QFont('Segoe UI', 11, QFont.Bold))
-      lbl.setPos(x + 12, y + 10)
-      lbl.setZValue(4)
-      self.scene.addItem(lbl)
-
-      # Lớp sương mù '?' nếu ô bị khuất cảm biến
-      if i in hidden_indices:
+      if is_hidden:
+        # Lớp sương mù '?' che kín trạng thái Dry/Clean khi cảm biến bị mù
         fog = QGraphicsRectItem(x + 2, y + 2, self.cell_px - 4, self.cell_px - 4)
-        fog.setBrush(QBrush(QColor(30, 41, 59, 175)))
+        fog.setBrush(QBrush(QColor(30, 41, 59, 225)))
         fog.setPen(Qt.NoPen)
-        fog.setZValue(8)
+        fog.setZValue(5)
         self.scene.addItem(fog)
+        lbl = QGraphicsTextItem(f'K{i} (Hidden)')
+        lbl.setDefaultTextColor(QColor('#e2e8f0'))
+        lbl.setFont(QFont('Segoe UI', 11, QFont.Bold))
+        lbl.setPos(x + 12, y + 10)
+        lbl.setZValue(6)
+        self.scene.addItem(lbl)
         q_lbl = QGraphicsTextItem('?')
         q_lbl.setDefaultTextColor(QColor('#f8fafc'))
-        q_lbl.setFont(QFont('Segoe UI', 42, QFont.Bold))
-        q_lbl.setPos(x + 74, y + 48)
-        q_lbl.setZValue(9)
+        q_lbl.setFont(QFont('Segoe UI', 44, QFont.Bold))
+        q_lbl.setPos(x + 74, y + 54)
+        q_lbl.setZValue(6)
         self.scene.addItem(q_lbl)
+      else:
+        b_key = 'badge_done' if cells[i] == 'C' else 'badge_water'
+        b_img = QGraphicsPixmapItem(self._pix(b_key, 34))
+        b_img.setPos(x + self.cell_px - 44, y + 10)
+        b_img.setZValue(4)
+        self.scene.addItem(b_img)
+        lbl = QGraphicsTextItem(f"K{i} ({'Clean' if cells[i] == 'C' else 'Dry'})")
+        lbl.setDefaultTextColor(QColor('#0f172a'))
+        lbl.setFont(QFont('Segoe UI', 11, QFont.Bold))
+        lbl.setPos(x + 12, y + 10)
+        lbl.setZValue(4)
+        self.scene.addItem(lbl)
 
       border = QGraphicsRectItem(x, y, self.cell_px, self.cell_px)
       border.setPen(QPen(QColor('#6b4f35'), 3))
       border.setZValue(10)
       self.scene.addItem(border)
 
+    # Vẽ R1 kích thước 64px sắc nét ở góc dưới trái ô để không che chữ và cây
     rr, rc = divmod(robot_idx, 2)
-    self._add_robot_item('R1', 'robot_r1', rr, rc)
+    r_item = QGraphicsPixmapItem(self._pix('robot_r1', 64))
+    r_item.setPos(rc * self.cell_px + 14, rr * self.cell_px + self.cell_px - 76)
+    r_item.setZValue(8)
+    self.scene.addItem(r_item)
+    self._robot_items['R1'] = r_item
     self.fitInView(self.scene.sceneRect(), Qt.KeepAspectRatio)
 
-  # ------------------------------------------------------------------
   # Trượt mượt robot giữa 2 ô (Smooth Glide)
-  # ------------------------------------------------------------------
   def _add_robot_item(self, robot_id, sprite_key, r, c):
     size = int(self.cell_px * 0.82)
     offset = (self.cell_px - size) / 2
