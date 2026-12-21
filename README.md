@@ -35,11 +35,11 @@ python main.py
 
 | Algorithm Group | Loc (Lead) | Minh | Quy |
 | :--- | :---: | :---: | :---: |
-| **1. Uninformed Search** | `DFS`, `DLS`, `IDS` | `BFS` | `UCS` |
+| **1. Uninformed Search** | `IDS` | `BFS` | `UCS` |
 | **2. Informed Search** | `RBFS` | `GBFS` | `A*` |
 | **3. Local Search** | `Hill Climbing` | `Local Beam Search` | `Simulated Annealing` |
 | **4. Constraint Satisfaction (CSP)** | TBD | TBD | TBD |
-| **5. Complex Environment Search** | `AND-OR Search` | `Belief Search (BFS)`* | `Belief Search (UCS)`* |
+| **5. Complex Environment Search** | `AND-OR Search` *(Nondeterministic)* | `Belief Search (BFS)` *(Sensorless 64)*\* | `Belief Search (UCS)` *(Partial Obs. 8)*\* |
 | **6. Adversarial Search** | TBD | TBD | TBD |
 
 *\*Belief-State Search (Sensorless 64 states & Partially Observable 8 states) reuses Group 1 `BFS` / `UCS` directly on `BeliefCareProblem`.*
