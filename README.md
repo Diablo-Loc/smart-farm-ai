@@ -33,13 +33,16 @@ python main.py
 
 ## 3. Team Task Allocation (3 Members)
 
-| Algorithm Group | Member 1 (Lead) | Member 2 | Member 3 |
+| Algorithm Group | Loc (Lead) | Minh | Quy |
 | :--- | :---: | :---: | :---: |
-| **1. Uninformed Search** | TBD | TBD | TBD |
-| **2. Informed Search** | TBD | TBD | TBD |
-| **3. Local Search** | TBD | TBD | TBD |
+| **1. Uninformed Search** | `DFS`, `DLS`, `IDS` | `BFS` | `UCS` |
+| **2. Informed Search** | `RBFS` | `GBFS` | `A*` |
+| **3. Local Search** | `Hill Climbing` | `Local Beam Search` | `Simulated Annealing` |
 | **4. Constraint Satisfaction (CSP)** | TBD | TBD | TBD |
-| **5. Complex Environment Search** | TBD | TBD | TBD |
+| **5. Complex Environment Search** | `AND-OR Search` | `Belief Search (BFS)`* | `Belief Search (UCS)`* |
 | **6. Adversarial Search** | TBD | TBD | TBD |
+
+*\*Belief-State Search (Sensorless 64 states & Partially Observable 8 states) reuses Group 1 `BFS` / `UCS` directly on `BeliefCareProblem`.*
+*Note: Groups 4 (CSP) and 6 (Adversarial) will be assigned once covered in class. Loc (Lead) also maintains `core/`, `ui/`, and PR integration.*
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the Git workflow, I/O contract, and starter templates.
