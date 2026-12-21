@@ -1,0 +1,224 @@
+/* Theme giao diện Smart Farm AI (T11) — Tông sáng hiện đại, chống lỗi chữ trắng trên Windows Dark Mode */
+
+QMainWindow, QWidget#centralWidget {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+}
+
+/* Ép màu chữ tối rõ ràng trên toàn bộ widget con (tránh Windows Dark Mode biến chữ thành trắng) */
+QLabel, QCheckBox, QRadioButton, QSpinBox, QLineEdit, QPlainTextEdit, QComboBox {
+  color: #0f172a;
+}
+QWidget#headerTitles, QWidget#bodyWidget, QWidget#brushBar,
+QWidget#algorithmFields, QWidget#paramBar, QWidget#runBar,
+QWidget#speedBar, QWidget#resultHeader, QWidget#resultMetrics,
+QStackedWidget#hudStack, QStackedWidget#hudStack > QWidget {
+  background: transparent;
+}
+
+/* Thanh tiêu đề trên cùng */
+QFrame#headerBar {
+  background-color: #0f2e22;
+  border-radius: 12px;
+}
+QLabel#lblAppTitle {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+}
+QLabel#lblAppSubtitle {
+  color: #a7f3d0;
+  font-size: 11px;
+}
+
+/* Các thẻ Card trắng bo góc */
+QFrame#farmCard,
+QFrame#cardControl,
+QFrame#cardHud,
+QFrame#cardResult {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+}
+
+QLabel#lblControlTitle, QLabel#lblHudTitle, QLabel#lblResultsTitle {
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Khung bản đồ nông trại & QGraphicsView */
+QFrame#mapContainer {
+  background-color: #d7c79e;
+  border: 3px solid #6b4f35;
+  border-radius: 10px;
+}
+QGraphicsView {
+  background-color: #d7c79e;
+  border: none;
+}
+
+/* Thanh soi thông tin khi rê chuột */
+QLabel#lblHover {
+  background-color: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  border-radius: 8px;
+  color: #065f46;
+  padding: 6px 10px;
+  font-weight: 600;
+}
+
+/* Badge trạng thái Pha 1 / Pha 2 */
+QLabel#lblPhase {
+  background-color: #d1fae5;
+  color: #065f46;
+  border-radius: 9px;
+  padding: 2px 10px;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+/* 4 ô chỉ số kết quả */
+QLabel#lblSteps, QLabel#lblCost, QLabel#lblExplored, QLabel#lblTime {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+/* Nút bấm mặc định */
+QPushButton {
+  background-color: #e2e8f0;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-weight: 600;
+}
+QPushButton:hover {
+  background-color: #cbd5e1;
+}
+QPushButton:checked {
+  background-color: #10b981;
+  color: #ffffff;
+  border-color: #059669;
+}
+
+/* Các nút chính nổi bật */
+QPushButton#btnRun,
+QPushButton#btnBenchmark {
+  background-color: #10b981;
+  color: #ffffff;
+  border: 1px solid #059669;
+  font-weight: 700;
+}
+QPushButton#btnRun:hover,
+QPushButton#btnBenchmark:hover {
+  background-color: #059669;
+}
+
+QPushButton#btnOverload {
+  background-color: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #f87171;
+}
+QPushButton#btnOverload:checked {
+  background-color: #dc2626;
+  color: #ffffff;
+  border-color: #b91c1c;
+}
+
+/* ComboBox, SpinBox & danh sách thả xuống */
+QComboBox, QSpinBox, QLineEdit {
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 5px 8px;
+}
+QComboBox QAbstractItemView {
+  background-color: #ffffff;
+  color: #0f172a;
+  selection-background-color: #d1fae5;
+  selection-color: #065f46;
+}
+QComboBox:focus, QSpinBox:focus, QLineEdit:focus {
+  border-color: #10b981;
+}
+
+/* Thanh trượt tốc độ */
+QSlider::groove:horizontal {
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 3px;
+}
+QSlider::sub-page:horizontal {
+  background: #10b981;
+  border-radius: 3px;
+}
+QSlider::handle:horizontal {
+  background: #059669;
+  width: 14px;
+  height: 14px;
+  margin: -4px 0;
+  border-radius: 7px;
+}
+
+/* Thanh tài nguyên Nước / Phân / Pin */
+QProgressBar {
+  background-color: #e2e8f0;
+  border: none;
+  border-radius: 6px;
+  min-height: 18px;
+  max-height: 18px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 11px;
+  color: #0f172a;
+}
+QProgressBar#barWater::chunk {
+  background-color: #38bdf8;
+  border-radius: 6px;
+}
+QProgressBar#barFert::chunk {
+  background-color: #a78bfa;
+  border-radius: 6px;
+}
+QProgressBar#barBat::chunk {
+  background-color: #34d399;
+  border-radius: 6px;
+}
+
+/* Hộp nhật ký hành động */
+QPlainTextEdit#txtLog {
+  background-color: #f8fafc;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  padding: 6px;
+}
+
+/* Hộp thoại popup (Benchmark & Edit Crop) luôn giữ nền sáng rõ chữ */
+QDialog {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+QTableWidget {
+  background-color: #ffffff;
+  alternate-background-color: #f8fafc;
+  color: #0f172a;
+  gridline-color: #e2e8f0;
+}
+QHeaderView::section {
+  background-color: #e2e8f0;
+  color: #0f172a;
+  font-weight: 700;
+  padding: 6px;
+  border: none;
+}

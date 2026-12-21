@@ -4,9 +4,10 @@
 def main():
   try:
     from ui.app import run_app
-  except ImportError:
-    print('PySide6 UI (ui/app.py) is not yet merged into this branch.')
-    print('Run contract tests with: python tests/test_contract.py')
+  except ImportError as exc:
+    print(f'Cannot launch PySide6 GUI ({exc}).')
+    print('Install dependencies with: pip install -r requirements.txt')
+    print('Or run console tests with: python tests/test_contract.py')
     return
   run_app()
 
