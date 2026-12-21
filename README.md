@@ -18,10 +18,15 @@ smart-farm-ai/
 ## 2. Quick Start
 
 ```bash
-# Run core & algorithm contract tests (Python 3.10+, no external packages required)
+# 1. (Optional) Create & activate a clean virtual environment
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+
+# 2. Run core & algorithm contract tests (Python 3.10+, no external packages required)
 python tests/test_contract.py
 
-# Install GUI dependency and launch the desktop simulator
+# 3. Install GUI dependency and launch the desktop simulator
 pip install -r requirements.txt
 python main.py
 ```
