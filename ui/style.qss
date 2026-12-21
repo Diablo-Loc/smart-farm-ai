@@ -1,0 +1,144 @@
+/* Theme giao diện Smart Farm AI (T11) — Tông sáng hiện đại, rõ nét trên máy chiếu */
+
+QMainWindow, QWidget#centralWidget {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+}
+
+/* Thanh tiêu đề trên cùng */
+QFrame#headerBar {
+  background-color: #0f2e22;
+  border-radius: 12px;
+}
+QLabel#lblAppTitle {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+}
+QLabel#lblAppSubtitle {
+  color: #a7f3d0;
+  font-size: 11px;
+}
+
+/* Các thẻ Card trắng bo góc */
+QFrame#farmCard,
+QFrame#cardControl,
+QFrame#cardHud,
+QFrame#cardResult {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+}
+
+QLabel.cardTitle {
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Khung bản đồ nông trại */
+QFrame#mapContainer {
+  background-color: #dfd0a8;
+  border: 3px solid #6b4f35;
+  border-radius: 12px;
+}
+
+/* Thanh soi thông tin khi rê chuột */
+QLabel#lblHover {
+  background-color: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  border-radius: 8px;
+  color: #065f46;
+  padding: 6px 10px;
+  font-weight: 600;
+}
+
+/* Nút bấm mặc định */
+QPushButton {
+  background-color: #e2e8f0;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-weight: 600;
+}
+QPushButton:hover {
+  background-color: #cbd5e1;
+}
+QPushButton:checked {
+  background-color: #10b981;
+  color: #ffffff;
+  border-color: #059669;
+}
+
+/* Các nút chính nổi bật */
+QPushButton#btnRun,
+QPushButton#btnBenchmark {
+  background-color: #10b981;
+  color: #ffffff;
+  border: 1px solid #059669;
+  font-weight: 700;
+}
+QPushButton#btnRun:hover,
+QPushButton#btnBenchmark:hover {
+  background-color: #059669;
+}
+
+QPushButton#btnOverload {
+  background-color: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #f87171;
+}
+QPushButton#btnOverload:checked {
+  background-color: #dc2626;
+  color: #ffffff;
+  border-color: #b91c1c;
+}
+
+/* ComboBox & SpinBox */
+QComboBox, QSpinBox, QLineEdit {
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 5px 8px;
+}
+QComboBox:focus, QSpinBox:focus, QLineEdit:focus {
+  border-color: #10b981;
+}
+
+/* Thanh tài nguyên Nước / Phân / Pin */
+QProgressBar {
+  background-color: #e2e8f0;
+  border: none;
+  border-radius: 6px;
+  height: 16px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 11px;
+  color: #0f172a;
+}
+QProgressBar#barWater::chunk {
+  background-color: #0ea5e9;
+  border-radius: 6px;
+}
+QProgressBar#barFert::chunk {
+  background-color: #8b5cf6;
+  border-radius: 6px;
+}
+QProgressBar#barBat::chunk {
+  background-color: #10b981;
+  border-radius: 6px;
+}
+
+/* Hộp nhật ký hành động */
+QPlainTextEdit#txtLog {
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 12px;
+  padding: 6px;
+}
