@@ -1,27 +1,27 @@
-"""Two-level algorithm registry shared by the UI and contract tests.
+"""Bảng đăng ký thuật toán 2 tầng (REGISTRY) dùng chung cho UI và bộ kiểm thử.
 
-To avoid Git merge conflicts:
-- Each member only adds their own file inside the matching group folder.
-- The team lead imports and registers merged functions in REGISTRY below.
+Quy tắc tránh conflict Git:
+- Mỗi thành viên chỉ tạo file thuật toán riêng trong thư mục nhóm tương ứng.
+- Khi merge PR vào main, nhóm trưởng mới thêm 1 dòng đăng ký vào REGISTRY bên dưới.
 """
 
 REGISTRY = {
     'uninformed': {
-        # e.g. 'BFS': BFS, 'DFS': DFS, 'UCS': UCS, 'DLS': DLS, 'IDS': IDS
+        # VD: 'BFS': BFS, 'DFS': DFS, 'UCS': UCS, 'DLS': DLS, 'IDS': IDS
     },
     'informed': {
-        # e.g. 'GBFS': GBFS, 'A*': A_STAR, 'RBFS': RBFS
+        # VD: 'GBFS': GBFS, 'A*': A_STAR, 'RBFS': RBFS
     },
     'local': {
-        # e.g. 'HC': HILL_CLIMBING, 'SA': SIMULATED_ANNEALING, 'LBS': LOCAL_BEAM_SEARCH
+        # VD: 'HC': HILL_CLIMBING, 'SA': SIMULATED_ANNEALING, 'LBS': LOCAL_BEAM_SEARCH
     },
     'csp': {
-        # e.g. 'Backtracking': BACKTRACKING_SEARCH
+        # VD: 'Backtracking': BACKTRACKING_SEARCH
     },
     'complex_env': {
-        # e.g. 'AND-OR': AND_OR_SEARCH (Belief mode reuses algorithms from 'uninformed')
+        # VD: 'AND-OR': AND_OR_SEARCH (chế độ Belief dùng lại các hàm ở nhóm 'uninformed')
     },
     'adversarial': {
-        # e.g. 'Minimax': MINIMAX_SEARCH, 'Alpha-Beta': ALPHA_BETA_SEARCH
+        # VD: 'Minimax': MINIMAX_SEARCH, 'Alpha-Beta': ALPHA_BETA_SEARCH
     },
 }

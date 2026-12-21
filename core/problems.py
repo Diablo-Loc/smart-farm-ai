@@ -1,8 +1,9 @@
-"""Shared farm environment (FarmMap) and AIMA problem classes for Topic T11."""
+"""Mô hình bản đồ trang trại dùng chung (FarmMap) và 6 bài toán chuẩn AIMA cho đề T11."""
 
 from collections import deque
 from itertools import product
 
+# 4 hướng di chuyển cố định trên lưới 2D (tên hành động, độ lệch (hàng, cột))
 DIRECTIONS = [
     ('Up', (-1, 0)),
     ('Down', (1, 0)),
@@ -13,38 +14,46 @@ DELTA = dict(DIRECTIONS)
 
 
 def manhattan(p1, p2):
+  """Khoảng cách Manhattan giữa 2 tọa độ trên lưới 4 hướng."""
   return abs(p1[0] - p2[0]) + abs(p1[1] - p2[1])
 
 
-# Shared 2D grid map of the smart farm / greenhouse.
-# Cell symbols:
-#   '.' walkway (cost=1) | '#' crop bed & irrigation pipes (impassable)
-#   '~' muddy soil (cost=2) | 'W' water station | 'F' fertilizer shed | 'S' charging station
+# =====================================================================
+# 0. BẢN ĐỒ TRANG TRẠI DÙNG CHUNG (FarmMap)
+# Ký hiệu trên lưới 2D:
+#   '.' lối đi thường (cost = 1)     | '#' luống rau & ống tưới (cấm đi)
+#   '~' đất bùn ẩm (cost = 2)        | 'W' trạm cấp nước
+#   'F' kho phân bón                 | 'S' trạm sạc pin / điểm xuất phát
+# =====================================================================
 class FarmMap:
   def __init__(self, grid, plants, robots, enemy=None, complex_zone=None):
     self.grid = [list(row) for row in grid]
     self.rows = len(self.grid)
     self.cols = len(self.grid[0])
+    # Copy dữ liệu cây & robot (copy cả list allowed_crops để không sửa nhầm preset gốc)
     self.plants = [dict(p) for p in plants]
     self.robots = [
         {**r, 'allowed_crops': list(r.get('allowed_crops', []))}
         for r in robots
     ]
-    self.enemy = enemy  # Moving obstacle position (r, c) for Group 6
-    # 2x2 sub-zone for Group 5: (robot_cell_idx, ('D', 'D', 'C', 'D'))
+    self.enemy = enemy  # Tọa độ (r, c) của tác nhân cản trở (Nhóm 6)
+    # Khu vực nhà kính con 2x2 cho Nhóm 5: (vị_trí_robot_0_đến_3, trạng_thái_4_ô_D/C)
     self.complex_zone = complex_zone or (0, ('D', 'D', 'C', 'D'))
 
   def in_bounds(self, r, c):
+    """Kiểm tra tọa độ (r, c) có nằm trong bản đồ không."""
     return 0 <= r < self.rows and 0 <= c < self.cols
 
   def passable(self, r, c):
+    """Ô đi được khi nằm trong bản đồ và không phải luống rau/ống tưới '#'."""
     return self.in_bounds(r, c) and self.grid[r][c] != '#'
 
   def move_cost(self, r, c):
+    """Ô đất bùn '~' tốn chi phí 2, các ô đi được còn lại tốn 1."""
     return 2 if self.grid[r][c] == '~' else 1
 
   def find_station(self, code):
-    """Find coordinates of station 'W', 'F', or 'S' on the map."""
+    """Tìm tọa độ của trạm 'W', 'F' hoặc 'S' trên bản đồ."""
     for r in range(self.rows):
       for c in range(self.cols):
         if self.grid[r][c] == code:
@@ -53,7 +62,7 @@ class FarmMap:
 
   @staticmethod
   def plant_needs_care(plant):
-    """Return True if the plant requires any care task; healthy plants are skipped."""
+    """Trả về True nếu cây cần chăm sóc; cây khỏe mạnh (tất cả = 0/False) sẽ tự bỏ qua."""
     return (
         plant.get('water', 0) > 0
         or plant.get('fert', 0) > 0
@@ -62,12 +71,12 @@ class FarmMap:
     )
 
   def get_pending_plants(self):
-    """Return all plants currently requesting care from the farm management system."""
+    """Lọc danh sách các cây đang có yêu cầu chăm sóc từ hệ thống quản lý."""
     return [p for p in self.plants if self.plant_needs_care(p)]
 
   @staticmethod
   def get_plant_tasks(plant):
-    """List exact care actions performed when a robot visits the plant."""
+    """Liệt kê đúng các thao tác robot cần làm khi ghé thăm cây (dùng cho nhật ký UI)."""
     tasks = []
     if plant.get('has_pest'):
       tasks.append('Treat pest')
@@ -81,7 +90,7 @@ class FarmMap:
     return tasks
 
   def shortest_cost_between(self, start, goal):
-    """Compute shortest weighted path cost between two cells (used by OrderProblem)."""
+    """Tính chi phí đường đi rẻ nhất thực tế giữa 2 ô (né '#' và tính bùn '~'=2)."""
     if start == goal:
       return 0
     dist = {start: 0}
@@ -99,19 +108,22 @@ class FarmMap:
     return dist.get(goal, manhattan(start, goal) * 3)
 
 
-# Group 1 & 2: Pathfinding (Uninformed & Informed Search)
+# =====================================================================
+# NHÓM 1 & 2: TÌM ĐƯỜNG ĐI (Uninformed & Informed Search)
+# =====================================================================
 class PathProblem:
-  """Find a path from `start` to `goal` (target crop or resource station W/F/S)."""
+  """Tìm đường từ `start` đến `goal` (ô cây cần chăm hoặc trạm W/F/S)."""
 
   def __init__(self, farm, start, goal):
     self.farm = farm
-    self.initial_state = start  # (r, c)
-    self.goal = goal            # (r, c)
+    self.initial_state = start  # Tọa độ xuất phát (r, c)
+    self.goal = goal            # Tọa độ đích (r, c)
 
   def is_goal(self, state):
     return state == self.goal
 
   def actions(self, state):
+    # Trả về các hướng đi hợp lệ không đụng biên và không đụng luống '#'
     r, c = state
     return [
         name for name, (dr, dc) in DIRECTIONS if self.farm.passable(r + dr, c + dc)
@@ -127,22 +139,24 @@ class PathProblem:
     return self.farm.move_cost(nr, nc)
 
   def h(self, state):
-    """Manhattan heuristic — admissible and consistent on a 4-neighbor grid (cost >= 1)."""
+    """Heuristic Manhattan: luôn <= chi phí thật (Admissible & Consistent) vì mọi bước >= 1."""
     return manhattan(state, self.goal)
 
 
-# Group 3: Task Ordering Optimization (Local Search: HC, SA, LBS)
+# =====================================================================
+# NHÓM 3: TỐI ƯU THỨ TỰ CHĂM CÂY (Local Search: HC, SA, LBS)
+# =====================================================================
 class OrderProblem:
-  """Optimize the visiting order of pending plants (complete-state, 2-swap neighborhood)."""
+  """Tối ưu thứ tự ghé thăm các cây cần chăm (trạng thái là tuple mã cây, đổi chỗ 2 cây)."""
 
   def __init__(self, farm, start, plants, priority_weight=2):
     self.farm = farm
     self.start = start
     self.plant_map = {p['id']: p for p in plants}
-    self.initial_state = tuple(p['id'] for p in plants)
+    self.initial_state = tuple(p['id'] for p in plants)  # VD: ('C1', 'C2', 'C3', 'C4')
     self.priority_weight = priority_weight
 
-    # Precompute real shortest path costs between start and all plant pairs
+    # Tính sẵn bảng khoảng cách thật giữa vị trí đầu và mọi cặp cây để tra cứu nhanh
     points = [start] + [p['pos'] for p in plants]
     self._dist = {}
     for p1 in points:
@@ -151,9 +165,11 @@ class OrderProblem:
           self._dist[(p1, p2)] = farm.shortest_cost_between(p1, p2)
 
   def is_goal(self, state):
+    # Bài toán tối ưu hóa không có đích cứng; trả False để LBS/HC chạy đến cực đại
     return False
 
   def actions(self, state):
+    # Hành động lân cận: mọi cặp chỉ số (i, j) để hoán đổi vị trí 2 cây (2-swap)
     n = len(state)
     return [(i, j) for i in range(n) for j in range(i + 1, n)]
 
@@ -167,7 +183,7 @@ class OrderProblem:
     return 1
 
   def route_cost(self, state):
-    """Total travel cost following the plant visiting order in `state`."""
+    """Tổng chi phí di chuyển thực tế khi đi lần lượt theo thứ tự trong `state`."""
     curr = self.start
     total = 0
     for pid in state:
@@ -177,7 +193,7 @@ class OrderProblem:
     return total
 
   def value(self, state):
-    """Objective VALUE(s) to maximize: shorter route + handle high-priority crops earlier."""
+    """Hàm mục tiêu VALUE(s) (càng lớn càng tốt): vừa rút ngắn đường vừa cứu cây ưu tiên cao sớm."""
     travel = self.route_cost(state)
     priority_penalty = sum(
         idx * self.plant_map[pid].get('priority', 1)
@@ -186,16 +202,18 @@ class OrderProblem:
     return -(travel + self.priority_weight * priority_penalty)
 
 
-# Group 4: Multi-Robot Task Allocation (Constraint Satisfaction Problem)
+# =====================================================================
+# NHÓM 4: PHÂN CÔNG ĐA ROBOT (Constraint Satisfaction Problem — CSP)
+# =====================================================================
 class AssignCSP:
-  """CSP <X, D, C> assigning pending plants to multiple robots under resource constraints."""
+  """Bài toán CSP <X, D, C>: gán từng cây cần chăm cho 1 robot thỏa mọi ràng buộc."""
 
   def __init__(self, robots, plants):
     self.plant_map = {p['id']: p for p in plants}
     self.robot_map = {r['id']: r for r in robots}
-    self.variables = [p['id'] for p in plants]
+    self.variables = [p['id'] for p in plants]  # Tập biến X: danh sách mã cây
 
-    # Domain D: robots allowed to service each plant's crop_type
+    # Tập miền giá trị D: chỉ lấy các robot chăm được đúng loại cây (allowed_crops)
     self.domains = {}
     for p in plants:
       crop = p.get('crop_type')
@@ -206,17 +224,18 @@ class AssignCSP:
       ]
       self.domains[p['id']] = valid_robots
 
-    # Variables share robot resource capacities, so all variables constrain each other
+    # Các cây dùng chung định mức tài nguyên của robot nên ràng buộc lẫn nhau
     self.neighbors = {
         v: [u for u in self.variables if u != v] for v in self.variables
     }
 
   def is_consistent(self, var, robot_id, assignment):
-    """Check crop compatibility, water, fertilizer, care time, and battery constraints."""
+    """Kiểm tra nếu giao cây `var` cho `robot_id` thì có vượt nước, phân, thời gian, pin không."""
     if robot_id not in self.domains[var]:
       return False
 
     robot = self.robot_map[robot_id]
+    # Gom các cây đã giao cho `robot_id` cộng thêm cây `var` đang xét
     assigned = [
         self.plant_map[v]
         for v, rid in assignment.items()
@@ -227,7 +246,7 @@ class AssignCSP:
     total_water = sum(p.get('water', 0) for p in assigned)
     total_fert = sum(p.get('fert', 0) for p in assigned)
     total_time = sum(p.get('care_time', 1) for p in assigned)
-    # Linear upper-bound battery estimate (independent of visiting order)
+    # Ước lượng cận trên tuyến tính cho pin tiêu thụ (độc lập với thứ tự ghé cây)
     total_bat = sum(
         manhattan(robot['pos'], p['pos']) + 2 for p in assigned
     )
@@ -240,12 +259,14 @@ class AssignCSP:
     )
 
 
-# Group 5: Complex Environment Search (AND-OR & Belief Search on a 2x2 sub-zone)
+# =====================================================================
+# NHÓM 5: MÔI TRƯỜNG PHỨC TẠP (AND-OR & Belief Search trên khu vực 2x2)
+# =====================================================================
 class ComplexCareProblem:
-  """2x2 greenhouse sub-zone (indices 0..3): 'D' = dry/needs care, 'C' = hydrated/cared."""
+  """Khu vực nhà kính con 2x2 (ô 0..3): 'D' = khô/cần chăm, 'C' = đã đủ ẩm."""
 
   def __init__(self, initial_state):
-    self.initial_state = initial_state  # (pos_idx, ('D', 'D', 'C', 'D'))
+    self.initial_state = initial_state  # (vị_trí_0..3, ('D', 'D', 'C', 'D'))
 
   def is_goal(self, state):
     return state[1] == ('C', 'C', 'C', 'C')
@@ -280,7 +301,7 @@ class ComplexCareProblem:
     return (pos, tuple(new_cells))
 
   def results(self, state, action):
-    """Nondeterministic weather: 'Care' may also hydrate one additional dry cell via rain."""
+    """Mô phỏng thời tiết bất định cho AND-OR: khi Care có thể gặp mưa làm ẩm thêm 1 ô khô."""
     s1 = self.result(state, action)
     if action != 'Care':
       return [s1]
@@ -297,16 +318,18 @@ class ComplexCareProblem:
 
 
 class BeliefCareProblem:
-  """Belief-state search problem (Sensorless: 64 states; Partially Observable: 8 states)."""
+  """Bài toán không gian tập niềm tin (Mù 64 trạng thái & Quan sát 1 phần 8 trạng thái)."""
 
   def __init__(self, initial_belief):
     self.initial_state = frozenset(initial_belief)
     self._base = ComplexCareProblem((0, ('D', 'D', 'D', 'D')))
 
   def is_goal(self, belief):
+    # Đích khi MỌI trạng thái khả dĩ trong tập niềm tin đều sạch/đủ ẩm
     return all(self._base.is_goal(s) for s in belief)
 
   def actions(self, belief):
+    # Hợp các hành động hợp lệ từ mọi trạng thái trong tập niềm tin
     acts = []
     for s in belief:
       for a in self._base.actions(s):
@@ -315,6 +338,7 @@ class BeliefCareProblem:
     return acts
 
   def result(self, belief, action):
+    # Áp dụng `action` lên từng trạng thái; trạng thái nào đụng tường/không hợp lệ thì đứng yên
     return frozenset(
         self._base.result(s, action) if action in self._base.actions(s) else s
         for s in belief
@@ -328,25 +352,28 @@ class BeliefCareProblem:
 
 
 def make_care_beliefs(pos, cells):
-  """Generate initial belief sets for Sensorless (64 states) and Partially Observable (8 states)."""
+  """Tạo tập niềm tin ban đầu: Mù hoàn toàn (64 trạng thái) và Quan sát 1 phần (8 trạng thái)."""
   all_cells = list(product(('D', 'C'), repeat=4))
   blind_belief = [(p, c) for p in range(4) for c in all_cells]
   partial_belief = [(pos, c) for c in all_cells if c[pos] == cells[pos]]
   return blind_belief, partial_belief
 
 
-# Group 6: Adversarial Search (Minimax / Alpha-Beta Pruning)
+# =====================================================================
+# NHÓM 6: TÌM KIẾM ĐỐI KHÁNG (Adversarial Search: Minimax / Alpha-Beta)
+# =====================================================================
 class AdversarialFarmProblem:
-  """MAX = Agricultural robot heading to `goal`; MIN = Moving obstacle trying to intercept."""
+  """MAX = Robot chăm cây cố tới `goal`; MIN = Tác nhân cản trở cố áp sát chặn đường."""
 
   def __init__(self, farm, robot_start, enemy_start, goal):
     self.farm = farm
     self.initial_state = (robot_start, enemy_start)
     self.goal = goal
+    # Tính sẵn bảng khoảng cách bước thật tới đích (né tường '#') để EVAL không chui vào hốc cụt
     self._dist_to_goal = self._bfs_dist_from_goal()
 
   def _bfs_dist_from_goal(self):
-    """Precompute exact shortest step distances from `goal` around '#' obstacles."""
+    """BFS ngược 1 lần từ `goal` ra mọi ô đi được trên bản đồ."""
     dist = {self.goal: 0}
     queue = deque([self.goal])
     while queue:
@@ -359,10 +386,12 @@ class AdversarialFarmProblem:
     return dist
 
   def is_terminal(self, state):
+    """Kết thúc thật (TERMINAL-TEST) khi robot tới đích (thắng) hoặc đụng tác nhân cản (thua)."""
     robot, enemy = state
     return robot == self.goal or robot == enemy
 
   def utility(self, state):
+    """Điểm UTILITY tại trạng thái kết thúc: +100 thắng, -100 thua."""
     robot, enemy = state
     if robot == self.goal:
       return 100
@@ -371,6 +400,7 @@ class AdversarialFarmProblem:
     return 0
 
   def actions(self, state, is_max):
+    # Trả về các hướng đi hợp lệ của robot (is_max=True) hoặc tác nhân cản (is_max=False)
     r, c = state[0] if is_max else state[1]
     return [
         name for name, (dr, dc) in DIRECTIONS if self.farm.passable(r + dr, c + dc)
@@ -384,7 +414,7 @@ class AdversarialFarmProblem:
     return (robot, (enemy[0] + dr, enemy[1] + dc))
 
   def evaluate(self, state):
-    """Heuristic evaluation at CUTOFF-TEST depth (prioritizes progressing toward goal)."""
+    """Hàm đánh giá EVAL(s) khi chạm ngưỡng cắt độ sâu: ưu tiên gần đích và giữ khoảng cách với MIN."""
     if self.is_terminal(state):
       return self.utility(state)
     robot, enemy = state

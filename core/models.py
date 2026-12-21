@@ -1,25 +1,27 @@
-"""Core search structures following Russell & Norvig (AIMA)."""
+"""Cấu trúc lõi cho cây tìm kiếm chuẩn giáo trình Russell & Norvig (AIMA)."""
 
 
 class Node:
-  """Search tree node storing state, parent, action, path_cost, and f-value."""
+  """Một nút trên cây tìm kiếm: lưu trạng thái, nút cha, hành động, chi phí g và f."""
 
   def __init__(self, state, parent=None, action=None, path_cost=0, f=0):
-    self.state = state
-    self.parent = parent
-    self.action = action
-    self.path_cost = path_cost
-    self.f = f
+    self.state = state          # Trạng thái hiện tại (vd: tọa độ (r, c) hoặc frozenset)
+    self.parent = parent        # Nút cha (dùng truy ngược đường đi)
+    self.action = action        # Hành động đi từ nút cha tới nút này
+    self.path_cost = path_cost  # Tổng chi phí g(n) từ trạng thái đầu
+    self.f = f                  # Giá trị đánh giá f(n) dùng cho GBFS, A*, RBFS
 
   def __eq__(self, other):
+    # Hai nút bằng nhau khi có cùng trạng thái (phục vụ kiểm tra `child not in frontier`)
     return isinstance(other, Node) and self.state == other.state
 
   def __lt__(self, other):
+    # So sánh khi dùng heapq hoặc min(frontier) nếu hai nút cần xếp thứ tự
     return (self.f, self.path_cost) < (other.f, other.path_cost)
 
 
 def child_node(problem, node, action):
-  """Create a child node by applying `action` to `node`."""
+  """Sinh nút con khi thực hiện `action` từ `node`."""
   next_state = problem.result(node.state, action)
   step = problem.step_cost(node.state, action)
   return Node(
@@ -31,12 +33,12 @@ def child_node(problem, node, action):
 
 
 def expand(problem, node):
-  """Generate all valid successor nodes from `node`."""
+  """Mở rộng toàn bộ nút con hợp lệ của `node`."""
   return [child_node(problem, node, action) for action in problem.actions(node.state)]
 
 
 def solution(node):
-  """Trace back from goal node to root, returning (states, actions, total_cost)."""
+  """Truy ngược từ nút đích về gốc, trả về (danh_sach_trang_thai, danh_sach_hanh_dong, tong_chi_phi)."""
   states, actions = [], []
   total_cost = node.path_cost
   while node is not None:

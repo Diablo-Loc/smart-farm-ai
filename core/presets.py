@@ -1,10 +1,10 @@
-"""Five benchmark farm presets covering all 6 AI algorithm groups (T11)."""
+"""5 kịch bản bản đồ mẫu chuẩn cho 6 nhóm thuật toán AI (T11)."""
 
 from core.problems import FarmMap
 
-# Standard 8x8 farm layout:
-# - Short corridor along col 3 has 3 mud tiles '~' (8 steps, cost=11 from R1=(6,0) to C2=(2,4))
-# - Clean detour along row 1 has 0 mud tiles (10 steps, cost=10) -> highlights BFS != UCS & A* < UCS
+# Bản đồ 8x8 chuẩn:
+# - Lối ngắn cột 3 có 3 ô bùn '~': từ R1=(6,0) tới C2=(2,4) tốn 8 bước, chi phí 11 (BFS chọn)
+# - Lối vòng hàng 1 sạch toàn '.': tốn 10 bước, chi phí 10 (UCS và A* chọn; A* duyệt ít ô hơn UCS)
 DEFAULT_GRID_8X8 = [
     ['.', '.', '.', '.', '.', '.', 'W', '.'],
     ['.', '.', '.', '.', '.', '#', '.', '.'],
@@ -38,7 +38,7 @@ DEFAULT_PLANTS = [
         'crop_type': 'Tomato',
         'growth_stage': 'Fruiting',
         'moisture': 20,
-        'has_pest': True,
+        'has_pest': True,       # Có sâu bệnh -> ưu tiên cao nhất (priority = 3)
         'need_check': False,
         'water': 2,
         'fert': 1,
@@ -47,7 +47,7 @@ DEFAULT_PLANTS = [
     },
     {
         'id': 'C3',
-        'pos': (6, 7),
+        'pos': (6, 7),          # Đặt tại (6,7) để không đè lên tác nhân MIN=(7,7)
         'zone': 'Zone B',
         'crop_type': 'Melon',
         'growth_stage': 'Flowering',
@@ -67,7 +67,7 @@ DEFAULT_PLANTS = [
         'growth_stage': 'Seedling',
         'moisture': 45,
         'has_pest': False,
-        'need_check': True,
+        'need_check': True,     # Cây chỉ cần ghé đo độ ẩm đất
         'water': 0,
         'fert': 0,
         'care_time': 1,
@@ -86,7 +86,7 @@ DEFAULT_PLANTS = [
         'fert': 0,
         'care_time': 0,
         'priority': 1,
-        # Healthy plant (no care needed) -> automatically skipped
+        # Cây khỏe mạnh (không có nhu cầu chăm sóc) -> hệ thống tự bỏ qua
     },
 ]
 
@@ -122,12 +122,12 @@ DEFAULT_ROBOTS = [
 
 
 def preset_pathfinding():
-  """Preset 1 (Groups 1 & 2): Clearly separates BFS (8 steps, cost 11) from UCS/A* (10 steps, cost 10)."""
+  """Preset 1 (Nhóm 1 & 2): Lộ rõ BFS (8 bước, cost 11) khác UCS/A* (10 bước, cost 10)."""
   return FarmMap(DEFAULT_GRID_8X8, DEFAULT_PLANTS, DEFAULT_ROBOTS, enemy=(7, 7))
 
 
 def preset_local_search():
-  """Preset 2 (Group 3): Five pending crops scattered across all 3 farm zones."""
+  """Preset 2 (Nhóm 3): Bật nhu cầu cho cả 5 cây nằm rải rác ở 3 khu vực để tối ưu thứ tự."""
   plants = [dict(p) for p in DEFAULT_PLANTS]
   plants[4]['water'] = 1
   plants[4]['fert'] = 1
@@ -136,7 +136,7 @@ def preset_local_search():
 
 
 def preset_csp(overload=False):
-  """Preset 3 (Group 4): 3-robot allocation by crop type, water, fertilizer, battery, and time."""
+  """Preset 3 (Nhóm 4): Chia đều 4 cây cho cả 3 robot; bật overload=True để test ca vô nghiệm."""
   robots = [dict(r) for r in DEFAULT_ROBOTS]
   if overload:
     for r in robots:
@@ -146,7 +146,7 @@ def preset_csp(overload=False):
 
 
 def preset_complex():
-  """Preset 4 (Group 5): 2x2 greenhouse sub-zone for AND-OR and Belief-State Search."""
+  """Preset 4 (Nhóm 5): Khu vực nhà kính con 2x2 cho AND-OR và Belief-State Search."""
   return FarmMap(
       DEFAULT_GRID_8X8,
       DEFAULT_PLANTS,
@@ -156,7 +156,7 @@ def preset_complex():
 
 
 def preset_adversarial():
-  """Preset 5 (Group 6): Balanced race — MAX R1=(6,0) vs MIN=(7,7) toward C2=(2,4) (both 8 steps away)."""
+  """Preset 5 (Nhóm 6): Đua cân bằng — R1=(6,0) và MIN=(7,7) cùng cách đích C2=(2,4) đúng 8 bước."""
   return FarmMap(DEFAULT_GRID_8X8, DEFAULT_PLANTS, DEFAULT_ROBOTS, enemy=(7, 7))
 
 
