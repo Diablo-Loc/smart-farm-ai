@@ -1,9 +1,7 @@
 """Cấu trúc lõi cho cây tìm kiếm chuẩn giáo trình Russell & Norvig (AIMA)."""
 
-
 class Node:
   """Một nút trên cây tìm kiếm: lưu trạng thái, nút cha, hành động, chi phí g và f."""
-
   def __init__(self, state, parent=None, action=None, path_cost=0, f=0):
     self.state = state          # Trạng thái hiện tại (vd: tọa độ (r, c) hoặc frozenset)
     self.parent = parent        # Nút cha (dùng truy ngược đường đi)
@@ -19,7 +17,6 @@ class Node:
     # So sánh khi dùng heapq hoặc min(frontier) nếu hai nút cần xếp thứ tự
     return (self.f, self.path_cost) < (other.f, other.path_cost)
 
-
 def child_node(problem, node, action):
   """Sinh nút con khi thực hiện `action` từ `node`."""
   next_state = problem.result(node.state, action)
@@ -31,11 +28,9 @@ def child_node(problem, node, action):
       path_cost=node.path_cost + step,
   )
 
-
 def expand(problem, node):
   """Mở rộng toàn bộ nút con hợp lệ của `node`."""
   return [child_node(problem, node, action) for action in problem.actions(node.state)]
-
 
 def solution(node):
   """Truy ngược từ nút đích về gốc, trả về (danh_sach_trang_thai, danh_sach_hanh_dong, tong_chi_phi)."""

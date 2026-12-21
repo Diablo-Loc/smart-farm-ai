@@ -1,5 +1,4 @@
 """Mô hình bản đồ trang trại dùng chung (FarmMap) và 6 bài toán chuẩn AIMA cho đề T11."""
-
 from collections import deque
 from itertools import product
 
@@ -12,14 +11,12 @@ DIRECTIONS = [
 ]
 DELTA = dict(DIRECTIONS)
 
-
 def manhattan(p1, p2):
   """Khoảng cách Manhattan giữa 2 tọa độ trên lưới 4 hướng."""
   return abs(p1[0] - p2[0]) + abs(p1[1] - p2[1])
 
-
 # =====================================================================
-# 0. BẢN ĐỒ TRANG TRẠI DÙNG CHUNG (FarmMap)
+# 0. BẢN ĐỒ TRANG TRẠI
 # Ký hiệu trên lưới 2D:
 #   '.' lối đi thường (cost = 1)     | '#' luống rau & ống tưới (cấm đi)
 #   '~' đất bùn ẩm (cost = 2)        | 'W' trạm cấp nước
@@ -30,7 +27,6 @@ class FarmMap:
     self.grid = [list(row) for row in grid]
     self.rows = len(self.grid)
     self.cols = len(self.grid[0])
-    # Copy dữ liệu cây & robot (copy cả list allowed_crops để không sửa nhầm preset gốc)
     self.plants = [dict(p) for p in plants]
     self.robots = [
         {**r, 'allowed_crops': list(r.get('allowed_crops', []))}
@@ -107,17 +103,15 @@ class FarmMap:
           queue.append((nr, nc))
     return dist.get(goal, manhattan(start, goal) * 3)
 
-
 # =====================================================================
 # NHÓM 1 & 2: TÌM ĐƯỜNG ĐI (Uninformed & Informed Search)
 # =====================================================================
 class PathProblem:
   """Tìm đường từ `start` đến `goal` (ô cây cần chăm hoặc trạm W/F/S)."""
-
   def __init__(self, farm, start, goal):
     self.farm = farm
-    self.initial_state = start  # Tọa độ xuất phát (r, c)
-    self.goal = goal            # Tọa độ đích (r, c)
+    self.initial_state = start
+    self.goal = goal
 
   def is_goal(self, state):
     return state == self.goal
@@ -142,18 +136,16 @@ class PathProblem:
     """Heuristic Manhattan: luôn <= chi phí thật (Admissible & Consistent) vì mọi bước >= 1."""
     return manhattan(state, self.goal)
 
-
 # =====================================================================
 # NHÓM 3: TỐI ƯU THỨ TỰ CHĂM CÂY (Local Search: HC, SA, LBS)
 # =====================================================================
 class OrderProblem:
   """Tối ưu thứ tự ghé thăm các cây cần chăm (trạng thái là tuple mã cây, đổi chỗ 2 cây)."""
-
   def __init__(self, farm, start, plants, priority_weight=2):
     self.farm = farm
     self.start = start
     self.plant_map = {p['id']: p for p in plants}
-    self.initial_state = tuple(p['id'] for p in plants)  # VD: ('C1', 'C2', 'C3', 'C4')
+    self.initial_state = tuple(p['id'] for p in plants)
     self.priority_weight = priority_weight
 
     # Tính sẵn bảng khoảng cách thật giữa vị trí đầu và mọi cặp cây để tra cứu nhanh
@@ -201,13 +193,11 @@ class OrderProblem:
     )
     return -(travel + self.priority_weight * priority_penalty)
 
-
 # =====================================================================
 # NHÓM 4: PHÂN CÔNG ĐA ROBOT (Constraint Satisfaction Problem — CSP)
 # =====================================================================
 class AssignCSP:
   """Bài toán CSP <X, D, C>: gán từng cây cần chăm cho 1 robot thỏa mọi ràng buộc."""
-
   def __init__(self, robots, plants):
     self.plant_map = {p['id']: p for p in plants}
     self.robot_map = {r['id']: r for r in robots}
@@ -235,7 +225,6 @@ class AssignCSP:
       return False
 
     robot = self.robot_map[robot_id]
-    # Gom các cây đã giao cho `robot_id` cộng thêm cây `var` đang xét
     assigned = [
         self.plant_map[v]
         for v, rid in assignment.items()
@@ -258,13 +247,11 @@ class AssignCSP:
         and total_bat <= robot['battery']
     )
 
-
 # =====================================================================
 # NHÓM 5: MÔI TRƯỜNG PHỨC TẠP (AND-OR & Belief Search trên khu vực 2x2)
 # =====================================================================
 class ComplexCareProblem:
   """Khu vực nhà kính con 2x2 (ô 0..3): 'D' = khô/cần chăm, 'C' = đã đủ ẩm."""
-
   def __init__(self, initial_state):
     self.initial_state = initial_state  # (vị_trí_0..3, ('D', 'D', 'C', 'D'))
 
@@ -318,8 +305,7 @@ class ComplexCareProblem:
 
 
 class BeliefCareProblem:
-  """Bài toán không gian tập niềm tin (Mù 64 trạng thái & Quan sát 1 phần 8 trạng thái)."""
-
+  """Bài toán không gian tập niềm tin (Mù & Quan sát 1 phần)."""
   def __init__(self, initial_belief):
     self.initial_state = frozenset(initial_belief)
     self._base = ComplexCareProblem((0, ('D', 'D', 'D', 'D')))
@@ -350,9 +336,8 @@ class BeliefCareProblem:
   def h(self, belief):
     return max(s[1].count('D') for s in belief)
 
-
 def make_care_beliefs(pos, cells):
-  """Tạo tập niềm tin ban đầu: Mù hoàn toàn (64 trạng thái) và Quan sát 1 phần (8 trạng thái)."""
+  """Tạo tập niềm tin ban đầu: Mù hoàn toàn và Quan sát 1 phần."""
   all_cells = list(product(('D', 'C'), repeat=4))
   blind_belief = [(p, c) for p in range(4) for c in all_cells]
   partial_belief = [(pos, c) for c in all_cells if c[pos] == cells[pos]]
@@ -364,7 +349,6 @@ def make_care_beliefs(pos, cells):
 # =====================================================================
 class AdversarialFarmProblem:
   """MAX = Robot chăm cây cố tới `goal`; MIN = Tác nhân cản trở cố áp sát chặn đường."""
-
   def __init__(self, farm, robot_start, enemy_start, goal):
     self.farm = farm
     self.initial_state = (robot_start, enemy_start)

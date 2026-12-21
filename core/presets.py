@@ -1,10 +1,6 @@
 """5 kịch bản bản đồ mẫu chuẩn cho 6 nhóm thuật toán AI (T11)."""
-
 from core.problems import FarmMap
 
-# Bản đồ 8x8 chuẩn:
-# - Lối ngắn cột 3 có 3 ô bùn '~': từ R1=(6,0) tới C2=(2,4) tốn 8 bước, chi phí 11 (BFS chọn)
-# - Lối vòng hàng 1 sạch toàn '.': tốn 10 bước, chi phí 10 (UCS và A* chọn; A* duyệt ít ô hơn UCS)
 DEFAULT_GRID_8X8 = [
     ['.', '.', '.', '.', '.', '.', 'W', '.'],
     ['.', '.', '.', '.', '.', '#', '.', '.'],
@@ -120,11 +116,9 @@ DEFAULT_ROBOTS = [
     },
 ]
 
-
 def preset_pathfinding():
   """Preset 1 (Nhóm 1 & 2): Lộ rõ BFS (8 bước, cost 11) khác UCS/A* (10 bước, cost 10)."""
   return FarmMap(DEFAULT_GRID_8X8, DEFAULT_PLANTS, DEFAULT_ROBOTS, enemy=(7, 7))
-
 
 def preset_local_search():
   """Preset 2 (Nhóm 3): Bật nhu cầu cho cả 5 cây nằm rải rác ở 3 khu vực để tối ưu thứ tự."""
@@ -133,7 +127,6 @@ def preset_local_search():
   plants[4]['fert'] = 1
   plants[4]['care_time'] = 2
   return FarmMap(DEFAULT_GRID_8X8, plants, DEFAULT_ROBOTS, enemy=(7, 7))
-
 
 def preset_csp(overload=False):
   """Preset 3 (Nhóm 4): Chia đều 4 cây cho cả 3 robot; bật overload=True để test ca vô nghiệm."""
@@ -144,7 +137,6 @@ def preset_csp(overload=False):
       r['battery'] = 6
   return FarmMap(DEFAULT_GRID_8X8, DEFAULT_PLANTS, robots, enemy=(7, 7))
 
-
 def preset_complex():
   """Preset 4 (Nhóm 5): Khu vực nhà kính con 2x2 cho AND-OR và Belief-State Search."""
   return FarmMap(
@@ -154,11 +146,9 @@ def preset_complex():
       complex_zone=(0, ('D', 'D', 'C', 'D')),
   )
 
-
 def preset_adversarial():
   """Preset 5 (Nhóm 6): Đua cân bằng — R1=(6,0) và MIN=(7,7) cùng cách đích C2=(2,4) đúng 8 bước."""
   return FarmMap(DEFAULT_GRID_8X8, DEFAULT_PLANTS, DEFAULT_ROBOTS, enemy=(7, 7))
-
 
 PRESETS = {
     'pathfinding': preset_pathfinding,
