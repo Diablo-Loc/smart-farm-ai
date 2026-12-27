@@ -5,9 +5,11 @@ Quy tắc tránh conflict Git:
 - Khi merge PR vào main, nhóm trưởng mới thêm 1 dòng đăng ký vào REGISTRY bên dưới.
 """
 
+from algorithms.uninformed.ids import IDS
+
 REGISTRY = {
     'uninformed': {
-        # VD: 'BFS': BFS, 'DFS': DFS, 'UCS': UCS, 'DLS': DLS, 'IDS': IDS
+        'IDS': IDS,
     },
     'informed': {
         # VD: 'GBFS': GBFS, 'A*': A_STAR, 'RBFS': RBFS
