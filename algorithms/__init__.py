@@ -5,17 +5,25 @@ Quy tắc tránh conflict Git:
 - Khi merge PR vào main, nhóm trưởng mới thêm 1 dòng đăng ký vào REGISTRY bên dưới.
 """
 
+from algorithms.informed.gbfs import GBFS
+from algorithms.informed.rbfs import RBFS
+from algorithms.local.hill_climbing import HILL_CLIMBING
+from algorithms.local.local_beam_search import LOCAL_BEAM_SEARCH
+from algorithms.uninformed.bfs import BFS
 from algorithms.uninformed.ids import IDS
 
 REGISTRY = {
     'uninformed': {
+        'BFS': BFS,
         'IDS': IDS,
     },
     'informed': {
-        # VD: 'GBFS': GBFS, 'A*': A_STAR, 'RBFS': RBFS
+        'GBFS': GBFS,
+        'RBFS': RBFS,
     },
     'local': {
-        # VD: 'HC': HILL_CLIMBING, 'SA': SIMULATED_ANNEALING, 'LBS': LOCAL_BEAM_SEARCH
+        'HC': HILL_CLIMBING,
+        'LBS': LOCAL_BEAM_SEARCH,
     },
     'csp': {
         # VD: 'Backtracking': BACKTRACKING_SEARCH
