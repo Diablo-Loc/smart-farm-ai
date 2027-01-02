@@ -38,11 +38,11 @@ python main.py
 | **1. Uninformed Search** | `IDS` | `BFS` | `UCS` |
 | **2. Informed Search** | `RBFS` | `GBFS` | `A*` |
 | **3. Local Search** | `Hill Climbing` | `Local Beam Search` | `Simulated Annealing` |
-| **4. Constraint Satisfaction (CSP)** | TBD | TBD | TBD |
+| **4. Constraint Satisfaction (CSP)** | `AC-3` | `Forward Checking` | `Backtracking` |
 | **5. Complex Environment Search** | `AND-OR Search` *(Nondeterministic)* | `Belief Search (BFS)` *(Sensorless 64)*\* | `Belief Search (UCS)` *(Partial Obs. 8)*\* |
-| **6. Adversarial Search** | TBD | TBD | TBD |
+| **6. Adversarial Search** | `Expectimax` | `Minimax` | `Alpha-Beta Pruning` |
 
 *\*Belief-State Search (Sensorless 64 states & Partially Observable 8 states) reuses Group 1 `BFS` / `UCS` directly on `BeliefCareProblem`.*
-*Note: Groups 4 (CSP) and 6 (Adversarial) will be assigned once covered in class. Loc (Lead) also maintains `core/`, `ui/`, and PR integration.*
+*Loc (Lead) also maintains `core/`, `ui/`, and Pull Request integration.*
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the Git workflow, I/O contract, and starter templates.
